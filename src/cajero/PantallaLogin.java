@@ -6,6 +6,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
@@ -47,7 +48,10 @@ public class PantallaLogin extends Pantalla {
         VBox formulario = new VBox(8, terminal, lblTarjeta, txtTarjeta, lblPin, txtPin, btnAceptar);
         formulario.setId("formulario");
         formulario.getStyleClass().add("formulario");
+        formulario.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+
         HBox contenido = new HBox(30, formulario, teclado);
+        contenido.setFillHeight(false);
         contenido.setAlignment(Pos.CENTER);
         setCenter(contenido);
 
@@ -59,31 +63,22 @@ public class PantallaLogin extends Pantalla {
         //   Nombres que usan los tests: txtTarjeta, txtPin, btnAceptar (ids ya asignados).
         //   Se comprueba: 16 dígitos en txtTarjeta -> foco en txtPin; Enter -> mismo efecto que btnAceptar;
         //   Esc -> txtTarjeta y txtPin vacíos y foco en txtTarjeta (método limpiar()).
-        txtTarjeta.textProperty().addListener((obs, anterior, actual) -> {
-            if (actual.length() == 16) {
+        txtTarjeta.textProperty().addListener((entrada, antes, ahora) -> {
+            if (ahora.length() == 16) {
                 txtPin.requestFocus();
             }
         });
 
-                txtPin.textProperty().addListener((obs, anterior, actual) -> {
-            if (actual.length() == 4) {
-                btnAceptar.requestFocus();
-            }
-        });
-
+        // Enter y Esc funcionan desde cualquier punto de la pantalla.
         addEventFilter(KeyEvent.KEY_PRESSED, e -> {
-            if (e.getCode() == KeyCode.ESCAPE) {
-                limpiar();
-                e.consume();
-                txtTarjeta.requestFocus();
-
-            } else if (e.getCode() == KeyCode.ENTER) {
+            if (e.getCode() == KeyCode.ENTER) {
                 e.consume();
                 btnAceptar.fire();
+            } else if (e.getCode() == KeyCode.ESCAPE) {
+                e.consume();
+                limpiar();
             }
         });
-
-
 
         // TODO C1.1 — FIN
 
@@ -117,43 +112,37 @@ public class PantallaLogin extends Pantalla {
         //   "Error de identificación" y "Tarjeta bloqueada". Mensajes exactos: ver enunciado, E1.
         //   Después: txtPin vacío y con el foco (incorrecto); ambos campos vacíos y foco en txtTarjeta (bloqueada).
         // Provisional: solo entra si los datos son correctos, sin avisar de nada
-        if (banco.login(txtTarjeta.getText(), txtPin.getText()) == Banco.ResultadoLogin.CORRECTO) {
-            app.iniciarSesion();
-        }
-
-                private void aceptar() {
-        Banco.ResultadoLogin resultado =
-                banco.login(txtTarjeta.getText(), txtPin.getText());
+        Banco.ResultadoLogin resultado = banco.login(txtTarjeta.getText(), txtPin.getText());
 
         switch (resultado) {
-            case CORRECTO:
-                app.iniciarSesion();
-                break;
+            case CORRECTO -> app.iniciarSesion();
+            case INCORRECTO -> IdentificacioIncorrecta();
+            case BLOQUEADA -> tarjetaBloqueada();
 
-            case INCORRECTO:
-                int restantes = banco.getIntentosRestantes();
-                String mensaje = "Tarjeta o PIN incorrectos.";
 
-                if (restantes >= 0) {
-                    mensaje += " Intentos restantes: " + restantes + ".";
-                }
-
-                app.alerta(Alert.AlertType.ERROR, "Error de identificación", mensaje);
-                txtPin.clear();
-                txtPin.requestFocus();
-                break;
-
-            case BLOQUEADA:
-                app.alerta(Alert.AlertType.ERROR, "Tarjeta bloqueada",
-                        "La tarjeta está bloqueada.");
-                limpiar();
-                break;
-        }
+       }
         // TODO E1.1 — FIN
     }
 
+    private void IdentificacioIncorrecta() {
+        int intentos = banco.getIntentosRestantes();
+        String mensaje = "Número de tarjeta o pin no validos.\n";
+        if (intentos > 0 ) {
+            mensaje += "Intentos restantes: " + intentos + ".";
+        }
+        app.alerta(AlertType.ERROR, "Error de identificación", mensaje);
+        txtPin.clear();
+        txtPin.requestFocus();
+    }
 
-}
+    private void tarjetaBloqueada() {
+        app.alerta(Alert.AlertType.ERROR,
+            "Tarjeta bloqueada",
+            "Tarjeta bloqueada. Acuda a su sucursal de Springfield.");
+        
+        limpiar();
+        txtPin.requestFocus();
+    }
 
     private void limpiar() {
         txtTarjeta.clear();

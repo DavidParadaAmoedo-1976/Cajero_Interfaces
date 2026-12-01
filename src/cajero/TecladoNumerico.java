@@ -1,8 +1,5 @@
 package cajero;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
@@ -24,7 +21,7 @@ public class TecladoNumerico extends GridPane {
 // TODO A2.1 — FIN
 
     private static final String[] TECLAS = { "1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "←" };
-    private final List<Button> BOTONES = new ArrayList();
+
     private TextField destino;
 
     public TecladoNumerico(boolean conComa) {
@@ -39,22 +36,19 @@ public class TecladoNumerico extends GridPane {
             if (t.equals(",") && !conComa) {
                 tecla.setDisable(true);
             }
-            BOTONES.add(tecla);
-            for(Button item: BOTONES){
-                for (int f=0;f<3;f++){
-                    for (int c=0; c<4; c++){
-                    }
-                }
-            set.add(tecla);
-            }
             // TODO D2.1 — INICIO: Las teclas no reciben el foco (apartado D2)
             //   Se comprueba: las teclas (clase "tecla") no reciben el foco.
-            t.setFocusTraversable(false); 
+            tecla.setFocusTraversable(false);
+
             // TODO D2.1 — FIN
+
             // TODO A2.2 — INICIO: Colocar cada tecla en su fila y columna (apartado A2)
             //   Se comprueba: cada tecla en su fila y columna, según el dibujo de arriba.
+            int columna = i % 3;
+            int fila = i / 3;
+            add(tecla, columna, fila);
             // TODO A2.2 — FIN
-        }   
+        }
     }
 
     /** Campo en el que escribe el teclado. Un PasswordField también es un TextField. */
